@@ -1,0 +1,4 @@
+interface:
+  display_name: "File AI Document Engine"
+  short_description: "Read documents through MCP anchors."
+  default_prompt: "Use the File AI MCP tools to analyze this document, then answer with anchor-backed context."

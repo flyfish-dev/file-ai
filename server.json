@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.flyfish-dev/file-ai",
+  "title": "File AI",
+  "description": "Agent-ready local document context with stable anchors.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/flyfish-dev/file-ai",
+  "repository": {
+    "url": "https://github.com/flyfish-dev/file-ai",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@flyfish-dev/file-ai",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
