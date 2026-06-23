@@ -7,7 +7,8 @@
   "websiteUrl": "https://github.com/flyfish-dev/file-ai",
   "repository": {
     "url": "https://github.com/flyfish-dev/file-ai",
-    "source": "github"
+    "source": "github",
+    "id": "1278244954"
   },
   "packages": [
     {
