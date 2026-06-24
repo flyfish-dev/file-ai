@@ -77,6 +77,16 @@ export interface DocumentProfile {
     label: string;
     category: string;
     known: boolean;
+    source?: string;
+    extensions?: readonly string[];
+    capabilities?: Record<string, unknown>;
+    supportedExtensionCount?: number;
+  };
+  extraction: {
+    extractor: string;
+    mode: string;
+    structured: boolean;
+    note: string;
   };
   stats: {
     anchors: number;

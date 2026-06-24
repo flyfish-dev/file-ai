@@ -3,7 +3,7 @@
   "name": "io.github.flyfish-dev/file-ai",
   "title": "File AI",
   "description": "Agent-ready local document context with stable anchors.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/flyfish-dev/file-ai",
   "repository": {
     "url": "https://github.com/flyfish-dev/file-ai",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@flyfish-dev/file-ai",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       }

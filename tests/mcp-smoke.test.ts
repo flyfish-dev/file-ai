@@ -34,6 +34,13 @@ describe('MCP server smoke', () => {
     const tools = await client.listTools();
     expect(tools.tools.map(tool => tool.name)).toContain('doc_analyze');
 
+    const formats = parseTextResult(await client.callTool({
+      name: 'doc_list_formats',
+      arguments: {},
+    }));
+    expect(formats.supportedExtensionCount).toBeGreaterThanOrEqual(206);
+    expect(formats.byExtension.pdf).toBe('pdf');
+
     const analyze = parseTextResult(await client.callTool({
       name: 'doc_analyze',
       arguments: { path: file },

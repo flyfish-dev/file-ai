@@ -1,6 +1,6 @@
 {
   "name": "@flyfish-dev/file-ai",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only document awareness MCP server for agent-ready local file context.",
   "license": "Apache-2.0",
   "type": "module",

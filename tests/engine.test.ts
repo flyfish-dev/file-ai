@@ -78,15 +78,41 @@ afterEach(async () => {
 });
 
 describe('DocumentEngine', () => {
+  it('lists File Viewer core format registry with 206 supported extensions', () => {
+    const engine = new DocumentEngine();
+    const formats = engine.listFormats();
+    expect(formats.source).toBe('@file-viewer/core/headless');
+    expect(formats.supportedExtensionCount).toBeGreaterThanOrEqual(206);
+    expect(formats.supportedExtensions).toContain('dwg');
+    expect(formats.supportedExtensions).toContain('xmind');
+    expect(formats.supportedExtensions).toContain('webarchive');
+    expect(formats.byExtension.docx).toBe('office-word-openxml');
+    expect(formats.byExtension.dwg).toBe('cad');
+  });
+
   it('analyzes markdown into headings, chunks, and search hits', async () => {
     const file = await writeFile('plan.md', '# Product Plan\n\nThe document engine indexes anchors.\n\n## Scope\n\nRead-only context.');
     const engine = new DocumentEngine();
     const index = await engine.analyze(file, { chunkSize: 80 });
     expect(index.profile.format.known).toBe(true);
+    expect(index.profile.format.source).toBe('file-viewer-core');
+    expect(index.profile.extraction.extractor).toBe('plain-text');
     expect(index.outline[0].label).toBe('Product Plan');
     expect(index.chunks.length).toBeGreaterThan(0);
     const search = await engine.search({ indexId: index.profile.indexId, query: 'anchors' });
     expect(search.hits[0].anchorId).toBeTruthy();
+  });
+
+  it('recognizes renderer-only File Viewer formats even without structured text extraction', async () => {
+    const file = await writeFile('floorplan.dwg', 'DWG placeholder bytes for format recognition');
+    const engine = new DocumentEngine();
+    const index = await engine.analyze(file);
+    expect(index.profile.format.known).toBe(true);
+    expect(index.profile.format.id).toBe('cad');
+    expect(index.profile.format.supportedExtensionCount).toBeGreaterThanOrEqual(206);
+    expect(index.profile.extraction.extractor).toBe('fallback');
+    expect(index.profile.extraction.structured).toBe(false);
+    expect(index.profile.warnings.join('\n')).toContain('Recognized by File Viewer as CAD');
   });
 
   it('extracts spreadsheet sheet context', async () => {

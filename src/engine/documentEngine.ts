@@ -1,12 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {
-  DEFAULT_RENDERER_DEFINITIONS,
-  DEFAULT_SUPPORTED_EXTENSIONS,
-  normalizeFileExtension,
-} from '@file-viewer/core/headless';
+import { normalizeFileExtension } from '@file-viewer/core/headless';
 import { DocumentIndexCache } from '../cache/memory.js';
-import { getExtractor, listExtractorFormats } from '../extractors/index.js';
+import { getExtractor } from '../extractors/index.js';
 import type {
   AnalyzeOptions,
   ContextOptions,
@@ -17,6 +13,7 @@ import type {
   SearchOptions,
 } from '../schema.js';
 import { blocksToOutline, buildChunks, buildProfile, trimLabel } from './text.js';
+import { listFileViewerFormats, resolveExtractionCoverage, resolveFileViewerFormat } from './fileViewerFormats.js';
 
 const DEFAULT_READ_LIMIT = 40;
 const DEFAULT_SEARCH_LIMIT = 20;
@@ -65,14 +62,29 @@ export class DocumentEngine {
     const buffer = await fs.readFile(absolutePath);
     const extension = fileExtension(absolutePath);
     const extractor = getExtractor(extension);
+    const format = resolveFileViewerFormat(extension);
+    const extraction = resolveExtractionCoverage(extension, extractor);
     const result = await extractor.extract({
       buffer,
       filePath: absolutePath,
       filename: path.basename(absolutePath),
       extension,
     });
+    const warnings = [
+      ...(result.warnings || []),
+      ...(format.known && !extraction.structured
+        ? [extraction.note]
+        : []),
+    ];
     const chunks = buildChunks(result.anchors, options);
-    const profile = buildProfile(absolutePath, buffer, result, chunks);
+    const profile = buildProfile(
+      absolutePath,
+      buffer,
+      { ...result, warnings },
+      chunks,
+      format,
+      extraction
+    );
     const index: DocumentIndex = {
       profile,
       anchors: result.anchors,
@@ -207,18 +219,7 @@ export class DocumentEngine {
   }
 
   listFormats() {
-    const extractors = listExtractorFormats();
-    return {
-      viewerDefinitions: (DEFAULT_RENDERER_DEFINITIONS as any[]).map(definition => ({
-        id: definition.id,
-        label: definition.label,
-        category: definition.category,
-        extensions: definition.extensions,
-        capabilities: definition.capabilities,
-      })),
-      supportedExtensions: DEFAULT_SUPPORTED_EXTENSIONS,
-      extractors,
-    };
+    return listFileViewerFormats();
   }
 
   listIndexes() {

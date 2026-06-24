@@ -53,7 +53,7 @@ export const createDocEngineMcpServer = (options: CreateServerOptions = {}) => {
   const engine = options.engine || new DocumentEngine();
   const server = new McpServer({
     name: 'file-ai',
-    version: '0.1.0',
+    version: '0.1.1',
   });
 
   server.registerTool(
@@ -113,7 +113,7 @@ export const createDocEngineMcpServer = (options: CreateServerOptions = {}) => {
     'doc_list_formats',
     {
       title: 'List supported formats',
-      description: 'List Flyfish File Viewer known formats and document-engine extractors.',
+      description: 'List File Viewer core registry formats, supported extensions, renderer capabilities, and File AI extractor coverage.',
       inputSchema: {},
     },
     async () => jsonContent(engine.listFormats())

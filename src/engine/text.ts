@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import {
-  DEFAULT_RENDERER_DEFINITIONS,
   buildFileViewerDocumentTextChunks,
   normalizeFileExtension,
 } from '@file-viewer/core/headless';
@@ -15,6 +14,7 @@ import type {
   DocumentProfile,
   ExtractorResult,
 } from '../schema.js';
+import type { ExtractionCoverage, FileViewerFormatInfo } from './fileViewerFormats.js';
 
 export const normalizeWhitespace = (value: string) => value.replace(/\s+/g, ' ').trim();
 
@@ -34,13 +34,6 @@ export const sha256 = (buffer: Buffer | string) => crypto.createHash('sha256').u
 export const stableIndexId = (filePath: string, digest: string) => {
   const basename = path.basename(filePath).replace(/[^A-Za-z0-9_.-]+/g, '-').slice(0, 80);
   return `${basename}-${digest.slice(0, 16)}`;
-};
-
-export const findFormatDefinition = (extension: string) => {
-  const normalized = normalizeFileExtension(extension);
-  return (DEFAULT_RENDERER_DEFINITIONS as any[]).find(definition =>
-    definition.extensions.some((item: string) => normalizeFileExtension(item) === normalized)
-  );
 };
 
 export const createAnchor = (
@@ -103,11 +96,12 @@ export const buildProfile = (
   filePath: string,
   buffer: Buffer,
   result: ExtractorResult,
-  chunks: DocumentChunk[]
+  chunks: DocumentChunk[],
+  format: FileViewerFormatInfo,
+  extraction: ExtractionCoverage
 ): DocumentProfile => {
   const extension = normalizeFileExtension(path.extname(filePath).slice(1));
   const digest = sha256(buffer);
-  const definition = findFormatDefinition(extension);
   const text = result.blocks.map(block => block.text).join('\n');
 
   return {
@@ -120,11 +114,16 @@ export const buildProfile = (
     title: result.title || path.basename(filePath),
     createdAt: new Date().toISOString(),
     format: {
-      id: definition?.id || 'unknown',
-      label: definition?.label || extension.toUpperCase() || 'Unknown',
-      category: definition?.category || 'fallback',
-      known: !!definition,
+      id: format.id,
+      label: format.label,
+      category: format.category,
+      known: format.known,
+      source: format.source,
+      extensions: format.extensions,
+      capabilities: format.capabilities,
+      supportedExtensionCount: format.supportedExtensionCount,
     },
+    extraction,
     stats: {
       anchors: result.anchors.length,
       blocks: result.blocks.length,

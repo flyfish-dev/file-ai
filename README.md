@@ -1,6 +1,6 @@
 # File AI
 
-Read-only document awareness MCP server for agents. File AI turns local files into a stable profile, anchors, blocks, chunks, outline, search results, and contextual snippets so an agent can understand document content without reverse-engineering PDF, OOXML, spreadsheet, email, or archive internals.
+Read-only document awareness MCP server for agents. File AI uses Flyfish File Viewer core as the source of truth for format recognition, then turns local files into a stable profile, anchors, blocks, chunks, outline, search results, and contextual snippets so an agent can understand document content without reverse-engineering PDF, OOXML, spreadsheet, email, or archive internals.
 
 MCP Registry name: `io.github.flyfish-dev/file-ai`
 
@@ -52,7 +52,7 @@ http://127.0.0.1:8765/mcp
 - `doc_read`: read blocks, chunks, or anchors from an existing index or path.
 - `doc_search`: search cached content with source anchors.
 - `doc_context`: retrieve nearby blocks around an anchor or query.
-- `doc_list_formats`: list known Flyfish File Viewer formats.
+- `doc_list_formats`: list File Viewer core registry formats, all supported extensions, renderer capabilities, and File AI extractor coverage.
 
 ## Resources
 
@@ -62,7 +62,9 @@ http://127.0.0.1:8765/mcp
 
 ## Supported Files
 
-File AI prioritizes text, Markdown, JSON, source code, PDF, DOCX, XLSX, CSV, PPTX, EML, and archive manifests. Unsupported or weakly structured files return a best-effort profile, extracted text when available, and warnings.
+File AI recognizes formats through `@file-viewer/core/headless`, currently covering 206 registered extensions. `profile.format` is therefore aligned with the same renderer selection used by Flyfish File Viewer.
+
+Content extraction is a separate layer. File AI provides structured awareness for text/code/Markdown/JSON, PDF text, DOCX, XLSX/CSV, PPTX, EML, and archive manifests. Other File Viewer renderer-only formats such as CAD, 3D, media, image, geospatial, drawing, ebook, and data assets are still recognized in `profile.format`; when no structured text extractor exists yet, File AI returns a profile plus best-effort metadata/text and explicit warnings in `profile.warnings` and `profile.extraction`.
 
 Every content block carries an anchor such as a page, slide, worksheet, row range, nested path, or byte/text location. Agents should cite returned `anchorId` values when making document-grounded claims.
 
